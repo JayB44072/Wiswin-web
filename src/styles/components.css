@@ -1,0 +1,36 @@
+/* ===== Boutons ===== */
+.btn-wrap { display: inline-block; }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.7em; border: 1px solid transparent; cursor: pointer;
+  font: var(--fw-semibold) var(--fs-sm) / 1 var(--font-sans); border-radius: var(--radius-leaf);
+  transition: transform var(--dur-base) var(--ease-out), background var(--dur-base), border-color var(--dur-base), box-shadow var(--dur-base), color var(--dur-base);
+}
+.btn--sm { padding: 0.8em 1.3em; font-size: var(--fs-xs); }
+.btn--md { padding: 1em 1.7em; }
+.btn--lg { padding: 1.2em 2.1em; font-size: var(--fs-md); }
+.btn--primary { background: var(--accent); color: var(--on-accent); }
+.btn--primary:hover { background: var(--accent-strong); transform: translateY(-3px); box-shadow: 0 12px 30px var(--glow); }
+.btn--secondary { background: transparent; color: var(--text); border-color: var(--border); }
+.btn--secondary:hover { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent) 12%, transparent); transform: translateY(-3px); }
+.btn--ghost { background: transparent; color: var(--text-muted); }
+.btn--ghost:hover { color: var(--text); }
+.btn__arrow { display: inline-block; transition: transform var(--dur-base) var(--ease-out); }
+.btn:hover .btn__arrow { transform: translateX(6px); }
+
+/* ===== Fond 3D ===== */
+.scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: var(--z-bg); pointer-events: none; opacity: var(--scene-opacity); transition: opacity var(--dur-slow); }
+
+/* ===== Curseur ===== */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
+.cursor { position: fixed; left: 0; top: 0; z-index: var(--z-cursor); pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+.cursor.is-visible { opacity: 1; }
+.cursor__follow, .cursor__dot { position: fixed; left: 0; top: 0; }
+.cursor__shape { width: 36px; height: 36px; margin: -18px 0 0 -18px; transition: transform var(--dur-base) var(--ease-out), background var(--dur-base); border-radius: var(--radius-leaf); }
+.cursor__ring { display: block; width: 100%; height: 100%; border: 1.5px solid var(--highlight-text); border-radius: var(--radius-leaf); animation: cursor-spin 9s linear infinite; }
+@keyframes cursor-spin { to { transform: rotate(360deg); } }
+.cursor.is-active .cursor__shape { transform: scale(1.9); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.cursor.is-down .cursor__shape { transform: scale(0.7); }
+.cursor__dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--accent-strong); }
+.cursor__label { position: absolute; top: 30px; left: 24px; font-size: var(--fs-xs); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; color: var(--text); }
+@media (max-width: 760px), (pointer: coarse) { .cursor { display: none; } }

@@ -1,0 +1,1 @@
+export const conceptSignal = { presence: 0, step: 0 }

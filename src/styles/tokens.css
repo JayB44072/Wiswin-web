@@ -1,0 +1,54 @@
+:root {
+  /* 1. Palette de marque (valeurs brutes) */
+  --violet-600: #642ce8; --violet-500: #8655f5; --lavender-300: #c8b5ff; --gold-500: #feb800;
+  --ink-950: #08070d; --ink-900: #0f0a20; --ink-800: #171128; --paper-50: #f6f4fd; --white: #ffffff;
+
+  /* 2. Typographie */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-sans);
+  --fs-xs: 0.78rem; --fs-sm: 0.9rem; --fs-md: 1rem;
+  --fs-lg: clamp(1.05rem, 1.6vw, 1.3rem); --fs-xl: clamp(1.4rem, 3.4vw, 2.8rem);
+  --fs-2xl: clamp(2.2rem, 6.5vw, 6rem); --fs-hero: clamp(2.6rem, 9vw, 8.2rem); --fs-mega: clamp(2.8rem, 12vw, 10rem);
+  --fw-regular: 400; --fw-semibold: 600; --fw-bold: 800;
+  --lh-tight: 0.96; --lh-snug: 1.1; --lh-body: 1.6;
+  --tracking-tight: -0.04em; --tracking-wide: 0.22em;
+
+  /* 3. Espacements (échelle de 4 px) */
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-6: 1.5rem;
+  --space-8: 2rem; --space-12: 3rem; --space-16: 4rem; --space-24: 6rem;
+  --gutter: clamp(20px, 6vw, 96px); --section-y: clamp(90px, 16vh, 200px); --nav-h: 72px;
+
+  /* 4. Formes */
+  --radius-leaf: 20px 5px 20px 5px; --radius-leaf-sm: 12px 3px 12px 3px; --radius-pill: 999px;
+
+  /* 5. Mouvement */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 0.2s; --dur-base: 0.45s; --dur-slow: 0.9s;
+
+  /* 6. Couches */
+  --z-bg: -1; --z-menu: 40; --z-nav: 50; --z-cursor: 100;
+}
+
+/* 7. Thème sombre (par défaut) */
+:root, [data-theme='dark'] {
+  color-scheme: dark;
+  --bg: var(--ink-950); --bg-raised: var(--ink-800);
+  --text: var(--white); --text-muted: var(--lavender-300);
+  --accent: var(--violet-600); --accent-strong: var(--violet-500); --on-accent: var(--white);
+  --highlight: var(--gold-500); --highlight-text: var(--gold-500);
+  --border: color-mix(in srgb, var(--lavender-300) 18%, transparent);
+  --glow: color-mix(in srgb, var(--violet-500) 40%, transparent);
+  --scene-tile: #241a44; --scene-accent: #8655f5; --scene-gold: #feb800; --scene-opacity: 0.85;
+}
+
+/* 8. Thème clair */
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: var(--paper-50); --bg-raised: var(--white);
+  --text: var(--ink-900); --text-muted: #5b4a8f;
+  --accent: var(--violet-600); --accent-strong: var(--violet-500); --on-accent: var(--white);
+  --highlight: var(--gold-500); --highlight-text: #8a6200;
+  --border: color-mix(in srgb, var(--ink-900) 15%, transparent);
+  --glow: color-mix(in srgb, var(--violet-600) 25%, transparent);
+  --scene-tile: #d9d0f5; --scene-accent: #642ce8; --scene-gold: #feb800; --scene-opacity: 0.6;
+}

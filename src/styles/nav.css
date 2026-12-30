@@ -1,0 +1,101 @@
+/* Toutes les classes commencent par "wn" : l'ancien bloc Navigation ne peut plus interférer. */
+.wn { --spring: cubic-bezier(0.34, 1.56, 0.64, 1); position: fixed; inset: 0 0 auto 0; z-index: var(--z-nav); padding: 14px clamp(10px, 3vw, 40px); pointer-events: none; }
+.wn ul, .wn-menu ul { list-style: none; margin: 0; padding: 0; }
+
+/* ===== Barre ===== */
+.wn-shell {
+  pointer-events: auto; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  max-width: 1240px; height: 68px; margin: 0 auto; padding: 0 var(--space-3); border: 1px solid transparent; border-radius: 34px 14px 34px 14px;
+  transition: max-width 0.7s var(--spring), height 0.6s var(--spring), border-radius 0.7s var(--spring), background-color 0.4s, border-color 0.4s, box-shadow 0.4s;
+}
+.wn--scrolled .wn-shell, .wn--open .wn-shell {
+  max-width: 1140px; height: 58px; border-radius: 18px 30px 18px 30px; border-color: var(--border);
+  background-color: color-mix(in srgb, var(--bg) 78%, transparent); box-shadow: 0 12px 36px rgba(8, 4, 24, 0.22);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.wn-logo { display: block; flex: none; }
+.wn-logo img { display: block; border-radius: 22%; transition: transform 0.6s var(--spring), filter 0.4s; }
+.wn-logo:hover img { transform: rotate(-8deg) scale(1.08); filter: drop-shadow(0 6px 10px var(--glow)); }
+.wn-logo:active img { transform: scale(0.92); }
+
+/* ===== Liens et formes souples ===== */
+.wn-links { position: relative; font-size: var(--fs-sm); }
+.wn-links ul { display: flex; gap: 2px; }
+.wn-links a {
+  --px: 0px; --py: 0px; position: relative; z-index: 1; display: block; padding: 9px 14px; white-space: nowrap; text-decoration: none;
+  color: var(--text-muted); font-weight: var(--fw-semibold); transition: color 0.3s;
+}
+.wn-links a:hover { color: var(--text); }
+/* La couleur du lien actif attend l'arrivée de la forme */
+.wn-links a[aria-current] { color: var(--on-accent); transition: color 0.3s 0.14s; }
+.wn-roll { display: block; overflow: hidden; line-height: 1.5; transform: translate(var(--px), var(--py)); transition: transform 0.45s var(--spring); }
+.wn-roll > span { display: block; position: relative; transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1); }
+.wn-roll > span::after { content: attr(data-text) / ''; position: absolute; left: 0; top: 100%; }
+.wn-links a:hover .wn-roll > span { transform: translateY(-100%); }
+.wn-links a:active .wn-roll { transform: scale(0.92); }
+.wn-blob { position: absolute; left: 0; top: 0; bottom: 0; width: 0; opacity: 0; background: var(--accent); box-shadow: 0 8px 22px var(--glow), inset 0 2px 0 rgba(255, 255, 255, 0.22); }
+.wn-blob::after { content: ''; position: absolute; right: 18%; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--highlight); }
+.wn-blob--ghost { background: color-mix(in srgb, var(--accent-strong) 20%, transparent); box-shadow: none; }
+.wn-blob--ghost::after { display: none; }
+
+/* ===== Actions ===== */
+.wn-actions { display: flex; align-items: center; gap: var(--space-3); }
+.wn-cta {
+  --px: 0px; --py: 0px; position: relative; isolation: isolate; overflow: hidden; display: inline-flex; padding: 11px 20px; white-space: nowrap; text-decoration: none;
+  font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--on-accent); background: var(--accent); border-radius: 22px 10px 22px 10px;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 60%, #000); transition: transform 0.4s var(--spring), box-shadow 0.3s, border-radius 0.5s var(--spring);
+}
+.wn-cta::before { content: ''; position: absolute; z-index: -1; left: -10%; right: -10%; top: 100%; height: 220%; border-radius: 45%; background: var(--accent-strong); transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1); }
+.wn-cta:hover::before { transform: translateY(-75%) rotate(8deg); }
+.wn-cta:hover { transform: translateY(-3px); border-radius: 10px 22px 10px 22px; box-shadow: 0 7px 0 color-mix(in srgb, var(--accent) 60%, #000), 0 14px 24px var(--glow); }
+.wn-cta:active { transform: translateY(3px) scale(0.96); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 60%, #000); }
+.wn-cta span { transform: translate(var(--px), var(--py)); transition: transform 0.35s var(--spring); }
+
+/* ===== Thème : soleil ↔ lune ===== */
+.wn-theme { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; color: var(--text); background: transparent; border: 1px solid var(--border); border-radius: 50%; cursor: pointer; transition: transform 0.4s var(--spring), border-radius 0.4s var(--spring), border-color 0.3s; }
+.wn-theme:hover { border-color: var(--accent-strong); border-radius: 40% 60% 55% 45%; transform: scale(1.08); }
+.wn-theme:active { transform: scale(0.88); }
+.wn-theme svg { overflow: visible; transition: transform 0.8s var(--spring); }
+.wn-theme__core, .wn-theme__bite, .wn-theme__rays { transform-origin: 12px 12px; transition: transform 0.7s var(--spring), opacity 0.35s; }
+.wn-theme--moon svg { transform: rotate(-20deg); }
+.wn-theme--moon .wn-theme__rays { transform: scale(0.3) rotate(-90deg); opacity: 0; }
+.wn-theme--sun .wn-theme__core { transform: scale(0.55); }
+.wn-theme--sun .wn-theme__bite { transform: translate(12px, -12px); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-switching *:not(.wn-theme, .wn-theme *) { transition: none !important; }
+
+/* ===== Hamburger ===== */
+.wn-burger { display: none; position: relative; flex: none; width: 44px; height: 44px; padding: 0; background: transparent; border: 1px solid var(--border); border-radius: 14px 22px 14px 22px; cursor: pointer; transition: transform 0.35s var(--spring), background-color 0.3s, border-radius 0.6s var(--spring); }
+.wn-burger:active { transform: scale(0.84); }
+.wn-burger span { position: absolute; left: 12px; top: 20px; width: 18px; height: 2px; border-radius: 2px; background: var(--text); transition: transform 0.5s var(--spring), width 0.4s var(--spring), background-color 0.3s; }
+.wn-burger span:first-of-type { transform: translateY(-4px); }
+.wn-burger span:last-of-type { transform: translateY(4px); width: 12px; }
+.wn-burger[aria-expanded='true'] { background: var(--accent); border-radius: 50%; }
+.wn-burger[aria-expanded='true'] span { width: 18px; background: var(--on-accent); }
+.wn-burger[aria-expanded='true'] span:first-of-type { transform: rotate(225deg); }
+.wn-burger[aria-expanded='true'] span:last-of-type { transform: rotate(135deg); }
+
+/* ===== Menu flottant ===== */
+.wn-menu { position: fixed; top: 82px; right: 6vw; width: 88vw; max-width: 380px; z-index: var(--z-menu, 60); visibility: hidden; transform-origin: calc(100% - 28px) 0; filter: drop-shadow(0 18px 30px rgba(8, 4, 24, 0.35)); }
+.wn-menu__panel { box-sizing: border-box; max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 20px; border-radius: 28px; background: var(--bg-raised); box-shadow: inset 0 0 0 1px var(--border); }
+.wn-menu__row { overflow: hidden; padding: 2px 0; }
+.wn-menu__link { display: block; overflow: hidden; padding: 10px 18px; font-size: 1.15rem; font-weight: var(--fw-semibold); color: var(--text); text-decoration: none; border-radius: 22px 12px 22px 12px; transition: background-color 0.3s, padding 0.45s var(--spring); }
+.wn-menu__link:hover { background: color-mix(in srgb, var(--accent-strong) 16%, transparent); }
+.wn-menu__link:active { padding-left: 28px; }
+.wn-menu__link[aria-current] { background: var(--accent); color: var(--on-accent); padding-left: 26px; }
+.wn-menu__text { display: inline-block; }
+.wn-menu__cta { margin-top: 8px; text-align: center; background: var(--highlight); color: #171128; }
+.wn-menu__cta:hover { background: var(--highlight); }
+
+.wn a:focus-visible, .wn button:focus-visible, .wn-menu a:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.wn-menu a:focus-visible { outline-offset: -3px; }
+
+@media (max-width: 1000px) {
+  .wn-links, .wn-cta { display: none; }
+  .wn-burger { display: block; }
+}
+@media (min-width: 1001px) { .wn-menu { display: none; } }
+@media (min-width: 1001px) and (max-width: 1100px) { .wn-links a { padding-inline: 9px; } .wn-cta { padding-inline: 14px; } }
+@media (prefers-reduced-motion: reduce) {
+  .wn *, .wn *::before, .wn *::after, .wn-menu * { transition: none !important; }
+}

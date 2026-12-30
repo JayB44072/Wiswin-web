@@ -1,0 +1,42 @@
+/* Hero uniquement */
+:root { --scene-red: #d7263d; }
+.hero { isolation: isolate; }
+.hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 85%, transparent), transparent 65%); }
+.hero__content { max-width: min(100%, 900px); }
+.hero .eyebrow { animation: wipe .8s var(--ease-out) .5s both; }
+.hero .ch { animation-delay: calc(.8s + var(--i) * 35ms); }
+.hero__lead { opacity: 1; animation: wipe 1s var(--ease-out) 1.9s both; }
+.hero__actions { opacity: 1; animation: rise .8s cubic-bezier(.3, 1.6, .5, 1) 2.2s both; }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); opacity: 0; } to { clip-path: inset(0); opacity: 1; } }
+@keyframes rise { from { transform: translateY(24px) scale(.94); opacity: 0; } }
+.hero .btn { position: relative; overflow: hidden; isolation: isolate; }
+.hero .btn::after { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleX(0); transform-origin: left;
+  background: linear-gradient(110deg, transparent, color-mix(in srgb, var(--lavender-300) 30%, transparent));
+  transition: transform var(--dur-base) var(--ease-out); }
+.hero .btn:hover::after, .hero .btn:focus-visible::after { transform: scaleX(1); }
+.hero .btn:active { transform: scale(.96); }
+@media (max-width: 720px) {
+  .hero { align-items: start; }
+  .hero::before { background: linear-gradient(var(--bg) 10%, transparent 55%); }
+}
+
+/* Voyage piloté par le défilement */
+.hero { display: block; padding: 0; min-height: 100svh; }
+.hero.is-journey { height: 320svh; }
+.hero__pin { position: sticky; top: 0; height: 100svh; min-height: 520px; display: grid; align-items: center; padding: var(--nav-h) var(--gutter) var(--space-6); }
+.hero__title { font-size: min(var(--fs-hero), 14svh); }
+.hero__lead { margin: var(--space-4) 0 var(--space-6); animation-delay: .5s; }
+.hero__actions { animation-delay: .6s; }
+.hero .ch { animation-delay: calc(.1s + var(--i) * 18ms); }
+.hero::before { opacity: calc(1 - var(--p, 0) * 4); }
+.hero__content { opacity: calc(1 - (var(--p, 0) - .03) * 6); }
+.hero.is-deep .hero__content { visibility: hidden; }
+.hero__story p { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 12svh; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-snug); text-shadow: 0 2px 18px var(--bg); opacity: 0; }
+.hero__story p:nth-child(1) { opacity: max(0, min(1, (var(--p, 0) - .28) * 12, (.52 - var(--p, 0)) * 12)); }
+.hero__story p:nth-child(2) { opacity: max(0, min(1, (var(--p, 0) - .54) * 12, (.76 - var(--p, 0)) * 12)); }
+.hero__story p:nth-child(3) { opacity: max(0, min(1, (var(--p, 0) - .8) * 12)); }
+
+/* Décor illustré, derrière la scène 3D (même canvas) */
+canvas[data-env] { background: url('/assets/wiswin/hero/hero-environment.jpg') 65% 40% / max(112vw, 199vh) auto no-repeat; }
+[data-theme='light'] canvas[data-env] { background-image: url('/assets/wiswin/hero/hero-environment.jpg'); }
