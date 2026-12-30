@@ -1,6 +1,6 @@
 /* ===== Section Concept : palette locale, le thème global n’est pas modifié ===== */
 .concept {
-  --c-bg-a: #0b0618; --c-bg-b: #150b33; --c-text: #ffffff; --c-muted: #c8b5ff;
+  --c-bg-a: #0b0618; --c-bg-b: #150b3310; --c-text: #ffffff; --c-muted: #c8b5ff;
   --c-accent: #8655f5; --c-gold: #feb800; --c-gold-text: #feb800;
   --c-blob: #642ce8; --c-blob-opacity: 0.4;
   position: relative; isolation: isolate; overflow-x: clip; color: var(--c-text);
