@@ -1,59 +1,73 @@
-// Géométrie pure : chaque fonction place le cube k = i * n + j. Sortie : x y z largeur hauteur rx ry rz
-export type Formation = (o: number[], i: number, j: number, n: number, t: number, u: number) => void
-const set = (o: number[], ...v: number[]) => { for (let a = 0; a < 8; a++) o[a] = v[a] ?? 0 }
-const flat = (i: number, n: number) => (i - (n - 1) / 2) * (17.5 / n)
-const size = (n: number) => 13 / n
+// Géométrie pure : chaque fonction place le cube (i, j).
+// Sortie o : x y z, largeur hauteur profondeur, rx ry rz
+import type { LogoData } from './logoColors'
 
-const grid: Formation = (o, i, j, n, t) =>
-  set(o, flat(i, n), -0.4, flat(j, n), size(n), 0.45 + 0.1 * Math.sin(t * 0.6 + i * 0.55 + j * 0.45))
+export type Formation = (o: number[], i: number, j: number, n: number, t: number, logo: LogoData) => void
 
-// horizontale, puis diagonale, puis double onde selon l'avancée u
-const wave: Formation = (o, i, j, n, t, u) => {
-  const x = flat(i, n), z = flat(j, n)
-  const a = Math.sin(x * 0.75 - t * 1.3), b = Math.sin((x + z) * 0.55 - t * 1.1)
-  const c = 0.65 * (Math.sin(x * 0.8 - t) + Math.sin(z * 0.8 + t * 0.8))
-  const y = u < 0.5 ? a + (b - a) * u * 2 : b + (c - b) * (u - 0.5) * 2
-  set(o, x, y * 1.7, z, size(n) * 0.9, 0.5, Math.cos(z * 0.6 - t) * 0.2, 0, -Math.cos(x * 0.75 - t * 1.3) * 0.35)
+const set = (o: number[], x: number, y: number, z: number, w: number, h: number, d = w, rx = 0, ry = 0, rz = 0) => {
+  o[0] = x; o[1] = y; o[2] = z; o[3] = w; o[4] = h; o[5] = d; o[6] = rx; o[7] = ry; o[8] = rz
 }
 
-const spiral: Formation = (o, i, j, n, t) => {
-  const v = (i * n + j) / (n * n), a = v * Math.PI * 8 + t * 0.12, r = 1.6 + v * 6
-  set(o, Math.cos(a) * r, v * 9 - 4, Math.sin(a) * r, size(n) * (0.5 + v * 0.5), size(n) * (0.4 + v * 0.6), 0.25, -a, v * 0.3)
+export const LOGO_WIDTH = 11 // largeur du logo en unités 3D
+const YAW = -0.32 // léger pivot : on voit la tranche des cubes
+
+// 1. Accueil : le logo, en relief
+const emblem: Formation = (o, i, j, n, t, logo) => {
+  const k = i * n + j, cell = LOGO_WIDTH / n
+  const x = (i - (n - 1) / 2) * cell
+  const y = ((n - 1) / 2 - j) * cell
+  const z = logo.relief[k] * 0.75 + Math.sin(t * 0.9 - (i + j) * 0.28) * 0.07
+  const s = logo.alive[k] ? cell * 0.95 : 0
+  set(o, x * Math.cos(YAW) + z * Math.sin(YAW), y, z * Math.cos(YAW) - x * Math.sin(YAW), s, s, s * 1.5, 0, YAW)
 }
 
-// colonnes, grande arche, escalier et plateformes suspendues
-const architecture: Formation = (o, i, j, n, t) => {
-  const k = i * n + j, m = Math.floor(k / 4), M = Math.ceil((n * n) / 4), kind = k % 4
-  if (kind === 0) {
-    const c = m % 6
-    set(o, (c < 3 ? -1 : 1) * (3.8 + (c % 3) * 1.5), -4 + Math.floor(m / 6) * 0.75, -(c % 3) * 1.8, 0.85, 0.68)
-  } else if (kind === 1) {
-    const a = (Math.PI * m) / (M - 1), r = 5.4 + (m % 2) * 0.55
-    set(o, Math.cos(a) * r, -2.5 + Math.sin(a) * r, -4, 0.55, 0.8, 0, 0, a + Math.PI / 2)
-  } else if (kind === 2) {
-    const s = m % 10
-    set(o, (s - 4.5) * 0.85, -4.5 + s * 0.38, 3.5 - Math.floor(m / 10) * 0.85, 0.8, 0.28)
-  } else {
-    const p = m % 3, q = Math.floor(m / 3)
-    set(o, [-3.8, 0, 3.8][p] + ((q % 4) - 1.5) * 0.75, [1, 3.6, 0.4][p] + Math.sin(t * 0.5 + p * 2) * 0.25,
-      (Math.floor(q / 4) - 1) * 0.75 - 1, 0.7, 0.22)
-  }
+// 2. Concept : une colonnade ouverte, comme un monument que l’on traverse
+const colonnade: Formation = (o, i, j, n, t) => {
+  const pillars = 8
+  const pillar = Math.floor((i / n) * pillars), side = pillar % 2 ? 1 : -1
+  const depth = Math.floor(pillar / 2) // quatre paires de piliers, de plus en plus loin
+  const across = (i % Math.max(1, Math.floor(n / pillars))) * 0.42
+  const size = 9 / n
+  set(o, side * (10 + across - depth * 0.6), (j / (n - 1)) * 11 - 6 + Math.sin(t * 0.5 + depth) * 0.12, -1 - depth * 4, size, size, size, 0, side * -0.3)
 }
 
-// plateau en terrasses et murs de labyrinthe, vu de biais
-const strategy: Formation = (o, i, j, n) => {
-  const x = flat(i, n) * 0.85, z = flat(j, n) * 0.85, level = (Math.floor(i / 3) + Math.floor(j / 3)) % 3
-  const wall = (i * 3 + j * 5) % 7 === 0, h = wall ? 2 : (i + j) % 2 ? 0.25 : 0.7
-  set(o, x * 0.8 - z * 0.6, level * 1.1 - 2.5 + h / 2, x * 0.6 + z * 0.8, size(n) * 0.85, h, 0, -0.64)
+// 3. Jeux : un plateau stratégique avec des blocs de différentes hauteurs
+const board: Formation = (o, i, j, n) => {
+  const cell = 14 / n
+  const x = (i - (n - 1) / 2) * cell, z = (j - (n - 1) / 2) * cell
+  const wall = (Math.floor(i / 2) * 3 + Math.floor(j / 2) * 5) % 7 === 0
+  const h = wall ? 1.7 : (Math.floor(i / 2) + Math.floor(j / 2)) % 2 ? 0.25 : 0.6
+  set(o, x * 0.8 - z * 0.6, h / 2 - 3, x * 0.6 + z * 0.8, cell * 0.88, h, cell * 0.88, 0, -0.64)
 }
 
-// déconstruction : sphère ouverte de fragments
-const finale: Formation = (o, i, j, n, t) => {
-  const v = (i * n + j + 0.5) / (n * n), y = 1 - 2 * v, r = Math.sqrt(1 - y * y), a = (i * n + j) * 2.39996 + t * 0.08
-  set(o, Math.cos(a) * r * 7, y * 5.5, Math.sin(a) * r * 7, size(n) * 0.55, size(n) * 0.55, a, a * 0.5)
+// 4. Compétition : deux blocs face à face
+const duel: Formation = (o, i, j, n, t) => {
+  const side = i < n / 2 ? -1 : 1
+  const col = i < n / 2 ? i : n - 1 - i // 0 = bord extérieur
+  const half = Math.floor(n / 2)
+  const tip = col / Math.max(1, half - 1) // 1 = front de l’affrontement
+  const y = (j - (n - 1) / 2) * (10 / n) * (1 - tip * 0.45)
+  const push = Math.sin(t * 1.4 - tip * 3) * 0.3 * tip
+  const x = side * (8.6 - tip * 7 - Math.abs(y) * 0.12 * -1 - push)
+  const size = 9 / n
+  set(o, x, y, Math.sin(j * 0.7 + i * 0.4) * 0.7 * tip, size, size * (1 - tip * 0.3), size, 0, side * -0.35, side * tip * 0.3)
 }
 
-export const FORMATIONS = [grid, wave, spiral, architecture, strategy, finale]
-export const CAMERAS = [[9, 14], [8, 15], [6, 17], [2.5, 16], [10, 14], [2, 19]] // hauteur, distance
-// [progression du site, formation] : les paliers répétés laissent la forme se reposer
-export const STOPS = [[0, 0], [0.06, 0], [0.18, 1], [0.3, 1], [0.4, 2], [0.5, 2], [0.6, 3], [0.7, 3], [0.8, 4], [0.88, 4], [0.97, 5], [1, 5]]
+// 5. Valeurs : quatre anneaux ordonnés
+const harmony: Formation = (o, i, j, n, t) => {
+  const ring = Math.floor((i / n) * 4), per = Math.ceil(n / 4) * n
+  const a = (((i % Math.ceil(n / 4)) * n + j) / per) * Math.PI * 2 + t * 0.05 * (ring % 2 ? -1 : 1)
+  const r = 3 + ring * 1.7
+  set(o, Math.cos(a) * r, Math.sin(a) * r * 0.82, -ring * 0.6, 0.34, 0.34, 0.34, 0, 0, a)
+}
+
+// 6. Appel final et pied de page : décomposition
+const dissolve: Formation = (o, i, j, n, t) => {
+  const k = i * n + j
+  const v = (k + 0.5) / (n * n), y = 1 - 2 * v, r = Math.sqrt(1 - y * y), a = k * 2.39996 + t * 0.06
+  const far = 8 + (k % 7) * 0.7
+  const size = (5 / n) * (0.5 + (k % 5) * 0.18)
+  set(o, Math.cos(a) * r * far, y * 7, Math.sin(a) * r * far, size, size, size, a, a * 0.5)
+}
+
+export const FORMATIONS = [emblem, colonnade, board, duel, harmony, dissolve]

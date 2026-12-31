@@ -60,3 +60,32 @@
   .ch, .hero__lead, .hero__actions { opacity: 1 !important; transform: none !important; }
   .scroll-cue { display: none; }
 }
+/* ===== Ondes entre les sections ===== */
+.wave { display: block; width: 100%; height: clamp(60px, 10vw, 120px); margin-block: calc(var(--space-12) * -0.5); overflow: visible; pointer-events: none; }
+.wave path { fill: none; stroke: var(--accent-strong); stroke-width: 1.6; vector-effect: non-scaling-stroke; opacity: 0.7; }
+.wave path:nth-child(2) { stroke: var(--highlight-text); opacity: 0.45; }
+.wave path:nth-child(3) { stroke: var(--red-500); opacity: 0.4; }
+
+/* ===== Composition éditoriale : grands titres, décalages ===== */
+.section .display { font-size: clamp(2.8rem, 9vw, 7.6rem); line-height: 0.98; max-width: 11ch; }
+.section > .eyebrow { display: flex; align-items: center; gap: var(--space-3); }
+.section > .eyebrow::before { content: ''; width: 44px; height: 1px; background: currentColor; }
+@media (min-width: 901px) {
+  #jeux > .note { margin-left: 44%; max-width: 34ch; font-size: var(--fs-lg); }
+  #valeurs .values { align-items: start; }
+  .value:nth-child(1) { font-size: var(--fs-md); }
+  .values li:nth-child(even) { margin-top: var(--space-16); }
+  .final { justify-items: start; text-align: left; }
+  .final > *:last-child { margin-left: 50%; }
+}
+.final__title { max-width: 12ch; }
+
+/* ===== Onde au survol d’un jeu ===== */
+.game { position: relative; }
+.game::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 10px; background: var(--accent-strong);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M0 5Q10 0 20 5T40 5' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 40px 10px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M0 5Q10 0 20 5T40 5' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 40px 10px repeat-x;
+  clip-path: inset(0 100% 0 0); transition: clip-path var(--dur-slow) var(--ease-out);
+}
+.game:hover::after { clip-path: inset(0); }

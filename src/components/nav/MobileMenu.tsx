@@ -9,65 +9,78 @@ interface Props {
   onSelect: (id: string) => (e: MouseEvent) => void
 }
 
-const R = 28 // rayon des coins
-const SEED = 2 * R + 8 // taille de la goutte de départ
+const PAD = 14 // marge dans laquelle la matière peut déborder pendant le rebond
+const DROP = 22 // demi-largeur de la goutte de départ
+const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
-/** Panneau flottant : une goutte naît sous le hamburger, s'élargit, puis s'allonge. */
+/** Menu flottant liquide : chaque bord a son propre rythme, d’où l’étirement asymétrique. */
 export default function MobileMenu({ open, active, panelRef, onSelect }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
-  const p = useRef({ w: 0, h: 0, b: 0 }) // largeur 0→1, hauteur 0→1, courbure du bas en px
-  const tl = useRef<gsap.core.Timeline | null>(null)
+  // l, r : bords ; d1, d2 : coins bas droit et gauche ; bb, lb : ventres ; m : hamburger → croix
+  const shape = useRef({ l: 0, r: 0, d1: 0, d2: 0, bb: 0, lb: 0, m: 0 })
 
   useLayoutEffect(() => {
-    const root = rootRef.current
-    const panel = panelRef.current
-    if (!root || !panel) return
-    const s = p.current
-    if (!open && s.h === 0 && s.w === 0) return
-    const items = panel.querySelectorAll('.wn-menu__text')
-    tl.current?.kill()
+    const root = rootRef.current, panel = panelRef.current
+    const burger = document.querySelector<HTMLElement>('.wn-burger')
+    if (!root || !panel || !burger) return
+    const s = shape.current
+    if (!open && s.m === 0) return
+    const rows = panel.querySelectorAll<HTMLElement>('.wn-menu__row')
 
     const draw = () => {
-      const W = panel.offsetWidth
-      const H = panel.offsetHeight
-      const left = Math.max(0, (W - SEED) * (1 - s.w))
-      const bottom = SEED + (H - SEED) * s.h
-      const b = Math.max(-18, Math.min(18, s.b))
-      const y = Math.max(2 * R, bottom - Math.abs(b))
-      const mid = (left + W) / 2
-      panel.style.clipPath = `path('M${left + R} 0H${W - R}Q${W} 0 ${W} ${R}V${y - R}Q${W} ${y} ${W - R} ${y}Q${mid} ${y + 2 * b} ${left + R} ${y}Q${left} ${y} ${left} ${y - R}V${R}Q${left} 0 ${left + R} 0Z')`
+      burger.style.setProperty('--m', s.m.toFixed(3))
+      const W = panel.offsetWidth, H = panel.offsetHeight
+      const b = burger.getBoundingClientRect()
+      const ox = Math.min(W - PAD - DROP, b.left + b.width / 2 - root.getBoundingClientRect().left) // sous le bouton
+      const L = mix(ox - DROP, PAD, s.l), R = mix(ox + DROP, W - PAD, s.r), T = 4
+      const right = mix(T + DROP * 2, H - PAD, s.d1), left = mix(T + DROP * 2, H - PAD, s.d2)
+      const limit = Math.max(0, Math.min((R - L) / 2, (Math.min(left, right) - T) / 2))
+      const [tl, tr, br, bl] = [34, 16, 36, 18].map((v) => Math.min(v, limit)) // coins « feuille » WISWIN
+      panel.style.clipPath = `path('M${L + tl} ${T}H${R - tr}Q${R} ${T} ${R} ${T + tr}V${right - br}Q${R} ${right} ${R - br} ${right}`
+        + `Q${(L + R) / 2} ${(left + right) / 2 + s.bb} ${L + bl} ${left}Q${L} ${left} ${L} ${left - bl}`
+        + `Q${L - s.lb} ${(T + left) / 2} ${L} ${T + tl}Q${L} ${T} ${L + tl} ${T}Z')`
     }
 
     if (prefersReducedMotion()) {
-      s.w = s.h = open ? 1 : 0
-      panel.style.clipPath = 'none'
-      gsap.set(items, { clearProps: 'all' })
+      const v = open ? 1 : 0
+      Object.assign(s, { l: v, r: v, d1: v, d2: v, bb: 0, lb: 0, m: v })
+      draw()
+      gsap.set(rows, { clearProps: 'all' })
       root.style.visibility = open ? 'visible' : 'hidden'
       return
     }
 
+    // Aucune valeur de départ imposée (sauf depuis l’état fermé) : un clic rapide repart d’où l’on est.
     const t = gsap.timeline({ onUpdate: draw })
     if (open) {
+      if (s.m === 0) gsap.set(rows, { opacity: 0, x: 34, y: -16, z: -90, rotationX: -55, rotation: 5, transformPerspective: 600 })
       root.style.visibility = 'visible'
       draw()
-      t.fromTo(root, { y: -14, scale: 0.9 }, { y: 0, scale: 1, duration: 0.7, ease: 'elastic.out(1, 0.65)' }, 0.05)
-        .to(s, { w: 1, duration: 0.42, ease: 'power3.out' }, 0.05)
-        .to(s, { h: 1, duration: 0.55, ease: 'power3.inOut' }, 0.14)
-        .to(s, { b: 18, duration: 0.3, ease: 'sine.out' }, 0.14)
-        .to(s, { b: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' }, 0.55)
-        .fromTo(items, { yPercent: 120, x: -18, skewY: 7 }, { yPercent: 0, x: 0, skewY: 0, duration: 0.55, stagger: 0.065, ease: 'back.out(1.5)' }, 0.26)
-        .eventCallback('onComplete', () => { panel.style.clipPath = 'none' })
+      t.to(s, { m: 1, duration: 0.55, ease: 'back.out(1.6)' }, 0)
+        .to(s, { r: 1, duration: 0.5, ease: 'back.out(1.4)' }, 0)
+        .to(s, { l: 1, duration: 0.75, ease: 'back.out(1.7)' }, 0.06) // la gauche s’étire
+        .to(s, { d1: 1, duration: 0.7, ease: 'power3.inOut' }, 0.08)
+        .to(s, { d2: 1, duration: 0.95, ease: 'back.out(2)' }, 0.16) // puis le coin gauche suit
+        .to(s, { bb: 26, lb: 16, duration: 0.34, ease: 'sine.out' }, 0.08)
+        .to(s, { bb: 0, lb: 0, duration: 0.95, ease: 'elastic.out(1, 0.35)' }, 0.48)
+        .to(rows, { opacity: 1, x: 0, y: 0, z: 0, rotationX: 0, rotation: 0, duration: 0.75, stagger: 0.055, ease: 'back.out(1.5)' }, 0.22)
     } else {
       draw()
-      t.to(items, { yPercent: -120, x: 12, duration: 0.22, stagger: { each: 0.03, from: 'end' }, ease: 'power2.in' }, 0)
-        .to(s, { b: -16, duration: 0.2, ease: 'sine.out' }, 0.1)
-        .to(s, { h: 0, duration: 0.42, ease: 'power3.inOut' }, 0.16)
-        .to(s, { b: 0, duration: 0.25 }, 0.42)
-        .to(s, { w: 0, duration: 0.3, ease: 'power3.in' }, 0.38)
-        .to(root, { y: -14, scale: 0.9, duration: 0.3, ease: 'power2.in' }, 0.38)
+      t.to(rows, { opacity: 0, x: 24, y: -20, z: -70, rotationX: 35, duration: 0.26, stagger: { each: 0.025, from: 'end' }, ease: 'power2.in' }, 0)
+        .to(s, { bb: -22, lb: -14, duration: 0.26, ease: 'sine.inOut' }, 0.06) // la matière se creuse
+        .to(s, { d2: 0, duration: 0.46, ease: 'power3.inOut' }, 0.1)
+        .to(s, { d1: 0, duration: 0.46, ease: 'power3.inOut' }, 0.18)
+        .to(s, { l: 0, duration: 0.42, ease: 'power3.inOut' }, 0.24)
+        .to(s, { r: 0, duration: 0.34, ease: 'power3.in' }, 0.34)
+        .to(s, { bb: 0, lb: 0, duration: 0.3 }, 0.38)
+        .to(s, { m: 0, duration: 0.55, ease: 'power3.inOut' }, 0.14)
         .set(root, { visibility: 'hidden' })
     }
-    tl.current = t
+    window.addEventListener('resize', draw)
+    return () => {
+      t.kill()
+      window.removeEventListener('resize', draw)
+    }
   }, [open, panelRef])
 
   return (

@@ -1,15 +1,14 @@
 /* Hero uniquement */
-:root { --scene-red: #d7263d; }
 .hero { isolation: isolate; }
 .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 85%, transparent), transparent 65%); }
 .hero__content { max-width: min(100%, 900px); }
-.hero .eyebrow { animation: wipe .8s var(--ease-out) .5s both; }
-.hero .ch { animation-delay: calc(.8s + var(--i) * 35ms); }
-.hero__lead { opacity: 1; animation: wipe 1s var(--ease-out) 1.9s both; }
-.hero__actions { opacity: 1; animation: rise .8s cubic-bezier(.3, 1.6, .5, 1) 2.2s both; }
-@keyframes wipe { from { clip-path: inset(0 100% 0 0); opacity: 0; } to { clip-path: inset(0); opacity: 1; } }
-@keyframes rise { from { transform: translateY(24px) scale(.94); opacity: 0; } }
+/* LCP : le texte est peint dès la première image. Seul « transform » est animé :
+   jamais d’opacity à 0 sur le contenu principal. */
+.hero .ch { opacity: 1; transform: none; animation: lift 0.7s var(--ease-out) both; }
+.hero__lead { opacity: 1; animation: lift 0.7s var(--ease-out) 0.15s both; }
+.hero__actions { opacity: 1; animation: lift 0.7s var(--ease-spring) 0.2s both; }
+@keyframes lift { from { transform: translateY(0.45em); } }
 .hero .btn { position: relative; overflow: hidden; isolation: isolate; }
 .hero .btn::after { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleX(0); transform-origin: left;
   background: linear-gradient(110deg, transparent, color-mix(in srgb, var(--lavender-300) 30%, transparent));
@@ -26,9 +25,8 @@
 .hero.is-journey { height: 320svh; }
 .hero__pin { position: sticky; top: 0; height: 100svh; min-height: 520px; display: grid; align-items: center; padding: var(--nav-h) var(--gutter) var(--space-6); }
 .hero__title { font-size: min(var(--fs-hero), 14svh); }
-.hero__lead { margin: var(--space-4) 0 var(--space-6); animation-delay: .5s; }
-.hero__actions { animation-delay: .6s; }
-.hero .ch { animation-delay: calc(.1s + var(--i) * 18ms); }
+.hero__lead { margin: var(--space-4) 0 var(--space-6); }
+.hero .ch { animation-delay: calc(var(--i) * 14ms); }
 .hero::before { opacity: calc(1 - var(--p, 0) * 4); }
 .hero__content { opacity: calc(1 - (var(--p, 0) - .03) * 6); }
 .hero.is-deep .hero__content { visibility: hidden; }
@@ -37,6 +35,25 @@
 .hero__story p:nth-child(2) { opacity: max(0, min(1, (var(--p, 0) - .54) * 12, (.76 - var(--p, 0)) * 12)); }
 .hero__story p:nth-child(3) { opacity: max(0, min(1, (var(--p, 0) - .8) * 12)); }
 
-/* Décor illustré, derrière la scène 3D (même canvas) */
-canvas[data-env] { background: url('/assets/wiswin/hero/hero-environment.jpg') 65% 40% / max(112vw, 199vh) auto no-repeat; }
-[data-theme='light'] canvas[data-env] { background-image: url('/assets/wiswin/hero/hero-environment.jpg'); }
+/* Le décor est désormais dessiné en 3D (scene/backdrop.ts). Aucun voile blanc en thème clair. */
+[data-theme='light'] .hero::before { display: none; }
+
+/* Une phrase ne se coupe jamais au milieu */
+.hero .line { white-space: nowrap; }
+
+/* Composition asymétrique : texte à gauche, structure à droite */
+@media (min-width: 861px) {
+  .hero__content { max-width: 52%; }
+  .hero__title { font-size: min(var(--fs-hero), 14svh, 7vw); }
+}
+@media (max-width: 860px) {
+  .hero__pin { align-content: start; padding-top: calc(var(--nav-h) + var(--space-8)); }
+  .hero__title { font-size: min(13vw, 8svh); }
+  .hero__lead { font-size: var(--fs-sm); margin-block: var(--space-3) var(--space-4); }
+  .hero__actions { gap: var(--space-2); }
+  .hero__actions .btn { padding: 0.9em 1em; }
+}
+@media (max-width: 420px) {
+  .hero__actions { flex-wrap: nowrap; }
+  .hero__actions .btn { padding: 0.85em 0.8em; font-size: var(--fs-xs); white-space: nowrap; gap: 0.35em; }
+}

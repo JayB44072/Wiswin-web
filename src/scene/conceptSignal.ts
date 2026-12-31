@@ -1,1 +1,1 @@
-export const conceptSignal = { presence: 0, step: 0 }
+export const conceptSignal = { presence: 0, step: 0, travel: 0 }
